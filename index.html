@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Practicador de Ecuaciones</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #1f1c2c, #928dab);
+      color: #fff;
+      text-align: center;
+      padding: 50px;
+    }
+
+    h1 {
+      font-size: 2em;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      padding: 20px;
+      max-width: 400px;
+      margin: 0 auto;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    input, button, select {
+      margin: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 1em;
+    }
+
+    input {
+      width: 80%;
+    }
+
+    button {
+      background: #6a11cb;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #2575fc;
+    }
+
+    #feedback {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>🧠 Practicador de Ecuaciones</h1>
+
+  <div class="card">
+    <label>Selecciona el tipo de ecuación:</label><br>
+    <select id="tipoEcuacion">
+      <option value="lineal">Lineal</option>
+      <option value="cuadratica">Cuadrática</option>
+      <option value="logaritmica">Logarítmica</option>
+    </select><br>
+
+    <div id="ecuacion" style="font-size:1.2em; margin:15px 0;"></div>
+
+    <input type="text" id="respuesta" placeholder="Escribe tu respuesta..." />
+    <br>
+    <button onclick="verificar()">Verificar</button>
+    <button onclick="nuevoEjercicio()">Otro ejercicio</button>
+
+    <div id="feedback"></div>
+  </div>
+
+  <script>
+    let tipoActual = "lineal";
+    let solucionActual = null;
+
+    function nuevoEjercicio() {
+      const tipo = document.getElementById("tipoEcuacion").value;
+      tipoActual = tipo;
+      let ecuacion = "";
+      let solucion = 0;
+
+      if (tipo === "lineal") {
+        // ax + b = c
+        const a = Math.floor(Math.random() * 9) + 1;
+        const b = Math.floor(Math.random() * 10);
+        const c = Math.floor(Math.random() * 20);
+        ecuacion = `${a}x + ${b} = ${c}`;
+        solucion = (c - b) / a;
+      }
+
+      if (tipo === "cuadratica") {
+        // ax^2 + bx + c = 0
+        const a = Math.floor(Math.random() * 3) + 1;
+        const b = Math.floor(Math.random() * 5) + 1;
+        const c = Math.floor(Math.random() * 5);
+        ecuacion = `${a}x² + ${b}x + ${c} = 0`;
+        const discriminante = b ** 2 - 4 * a * c;
+        if (discriminante < 0) {
+          solucion = null;
+        } else {
+          solucion = (-b + Math.sqrt(discriminante)) / (2 * a);
+        }
+      }
+
+      if (tipo === "logaritmica") {
+        // Log_b(x + k) = r
+        const base = [2, 3, 10][Math.floor(Math.random() * 3)];
+        const k = Math.floor(Math.random() * 6) - 3;
+        const r = Math.floor(Math.random() * 3) + 1;
+        ecuacion = `Log<sub>${base}</sub>(x ${k >= 0 ? '+ ' + k : '- ' + Math.abs(k)}) = ${r}`;
+        solucion = base ** r - k;
+      }
+
+      document.getElementById("ecuacion").innerHTML = ecuacion;
+      solucionActual = parseFloat(solucion.toFixed(2));
+      document.getElementById("feedback").innerText = "";
+      document.getElementById("respuesta").value = "";
+    }
+
+    function verificar() {
+      const respuesta = parseFloat(document.getElementById("respuesta").value);
+      const feedback = document.getElementById("feedback");
+
+      if (isNaN(respuesta)) {
+        feedback.innerText = "Por favor, ingresa un número válido.";
+        feedback.style.color = "orange";
+        return;
+      }
+
+      const diferencia = Math.abs(respuesta - solucionActual);
+      if (diferencia < 0.01) {
+        feedback.innerText = "✅ ¡Correcto! Bien hecho.";
+        feedback.style.color = "lightgreen";
+      } else {
+        feedback.innerHTML = `❌ Incorrecto. La respuesta correcta era ${solucionActual}.
+        <br>Revisa los pasos y vuelve a intentarlo.`;
+        feedback.style.color = "red";
+      }
+    }
+
+    // Inicializa con un ejercicio
+    nuevoEjercicio();
+  </script>
+</body>
+</html>
